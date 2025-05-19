@@ -386,9 +386,6 @@
             }
         });
 
-        // MongoDB API Configuration
-        const API_KEY = 'YOUR_MONGODB_API_KEY'; // Replace with your MongoDB Data API key
-        const API_URL = 'https://data.mongodb-api.com/app/YOUR_APP_ID/endpoint/data/v1/action/'; // Replace with your MongoDB App ID
 
         // Form submission
         const form = document.getElementById('loginForm');
@@ -425,50 +422,41 @@
             showFeedback(document.getElementById('password'), !!password, 'Veuillez entrer un mot de passe');
             if (!password) isValid = false;
 
-            if (isValid) {
+           if (isValid) {
                 try {
-                    // Find user
-                    const findResponse = await fetch(`${API_URL}findOne`, {
+                    const response = await fetch('http://localhost:3000/auth/login', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'api-key': API_KEY
+                            'Content-Type': 'application/json'
                         },
                         body: JSON.stringify({
-                            dataSource: 'Cluster0',
-                            database: 'vuegen',
-                            collection: 'users',
-                            filter: { email }
+                            email: email.trim(),
+                            password: password
                         })
                     });
 
-                    const findData = await findResponse.json();
-                    const user = findData.document;
+                    const data = await response.json();
+                    console.log("data", data);
 
-                    if (!user) {
-                        showFeedback(document.getElementById('email'), false, 'Email non trouvé');
+
+                    if (!response.ok) {
+                        alert('Erreur : ' + data.message);
                         return;
                     }
 
-                    // Verify password
-                    const isPasswordValid = await bcrypt.compare(password, user.password);
-                    if (!isPasswordValid) {
-                        showFeedback(document.getElementById('password'), false, 'Mot de passe incorrect');
-                        return;
-                    }
-
-                    // Store user session
+                    // Store session and redirect
                     localStorage.setItem('user', JSON.stringify({
-                        username: user.username,
-                        email: user.email
+                        email: email,
+                        token: data.token
                     }));
 
                     alert('Connexion réussie ! Redirection vers la page d\'accueil...');
                     window.location.href = 'index.html';
+
                 } catch (error) {
-                    alert('Erreur : ' + error.message);
+                    alert('Erreur réseau : ' + error.message);
                 }
-            }
+            } 
         });
     </script>
 </body>

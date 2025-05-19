@@ -516,68 +516,31 @@
             showFeedback(document.getElementById('confirmPassword'), password === confirmPassword);
             if (password !== confirmPassword) isValid = false;
 
-            if (isValid) {
-                try {
-                    // Check if user exists
-                    const findResponse = await fetch(`${API_URL}findOne`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'api-key': API_KEY
-                        },
-                        body: JSON.stringify({
-                            dataSource: 'Cluster0',
-                            database: 'vuegen',
-                            collection: 'users',
-                            filter: { $or: [{ email }, { username }] }
-                        })
-                    });
+           if (isValid) {
+                 try {
+                   const res = await fetch('http://localhost:3000/user/register', {
+                       method: 'POST',
+                       headers: { 'Content-Type': 'application/json' },
+                       body: JSON.stringify({
+                           fullName: fullName.trim(),
+                           prenom: prenom.trim(),
+                           username: username.trim(),
+                           email: email.trim(),
+                           password: password          // hash on the server
+                       })
+                   });
 
-                    const findData = await findResponse.json();
-                    if (findData.document) {
-                        alert('Utilisateur ou email déjà utilisé');
-                        return;
-                    }
-
-                    // Hash password using bcryptjs
-                    const salt = await bcrypt.genSalt(10);
-                    const hashedPassword = await bcrypt.hash(password, salt);
-
-                    // Register user
-                    const response = await fetch(`${API_URL}insertOne`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'api-key': API_KEY
-                        },
-                        body: JSON.stringify({
-                            dataSource: 'Cluster0',
-                            database: 'vuegen',
-                            collection: 'users',
-                            document: {
-                                fullName,
-                                prenom,
-                                username,
-                                email,
-                                password: hashedPassword,
-                                createdAt: new Date().toISOString()
-                            }
-                        })
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        localStorage.setItem('user', JSON.stringify({ username, email }));
-                        alert('Inscription réussie ! Redirection vers la connexion...');
-                        window.location.href = 'connecter.html';
-                    } else {
-                        alert('Erreur lors de l\'inscription : ' + (data.error || 'Erreur inconnue'));
-                    }
-                } catch (error) {
-                    alert('Erreur : ' + error.message);
-                }
-            }
+                   const data = await res.json();
+                   if (res.ok) {
+                       alert('Inscription réussie ! Redirection vers la connexion…');
+                       window.location.href = 'connecter.html';
+                   } else {
+                       alert(data.message || 'Erreur lors de l’inscription');
+                   }
+               } catch (err) {
+                   alert('Erreur réseau : ' + err.message);
+               }
+            } 
         });
     </script>
 </body>
