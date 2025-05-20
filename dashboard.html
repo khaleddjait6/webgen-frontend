@@ -17,6 +17,8 @@
     <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/aos.css">
+        <script src="script.js"></script>
+        <script src="dashboard.js"></script>
     <style>
         :root {
             --primary: #42b983; /* Couleur Vue.js */
@@ -248,7 +250,8 @@
             height: 45px;
             border-radius: 8px;
             border: 1px solid var(--gray-light);
-            padding-left: 40px;
+            padding: 10px 15px;
+            font-size: 14px;
             transition: all 0.3s ease;
         }
 
@@ -339,231 +342,251 @@
                 font-size: 14px;
             }
         }
+
+        /* Template Management Styles */
+        .admin-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+            background: white;
+        }
+
+        .table th {
+            background-color: var(--primary-light);
+            color: var(--dark);
+            font-weight: 600;
+            border: none;
+        }
+
+        .table td {
+            vertical-align: middle;
+            border: none;
+            padding: 15px;
+        }
+
+        .table img {
+            width: 80px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            font-size: 14px;
+            margin-right: 5px;
+            border-radius: 8px;
+        }
+
+        .btn-archive {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+
+        .btn-archive:hover {
+            background-color: #e0a800;
+            border-color: #e0a800;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--gray-light);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .file-upload input {
+            display: none;
+        }
     </style>
 </head>
 <body data-spy="scroll" data-target=".navbar" data-offset="100">
   
   <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
-    <div class="container">
-      <a class="navbar-brand" href="#">
-        <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse ms-auto" id="navbarNav">
-        <ul class="navbar-nav">
-          <li class="nav-item mx-lg-3"><a class="nav-link" href="index.html">Acceuil</a></li>
-          <li class="nav-item mx-lg-3"><a class="nav-link" href="#templates"> Ajout templates</a></li>
-          <li class="nav-item dropdown mx-lg-1">
-            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="authDropdown" role="button" 
-               data-bs-toggle="dropdown" aria-expanded="false"
-               style="transition: all 0.3s ease;">
-              <i class='bx bx-user-circle me-1' style="font-size: 1.4rem;"></i>
-              <span>Administrateur</span>
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
             </a>
-            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-2" 
-                aria-labelledby="authDropdown"
-                style="min-width: 220px; border-radius: 12px; margin-top: 10px;">
-              <li>
-                <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded" 
-                   href="#dashboard"
-                   style="transition: all 0.2s ease;">
-                  <i class='bx bx-tachometer me-2'></i>
-                  <div>
-                    <h6 class="mb-0">Tableau de bord</h6>
-                    <small class="text-muted">Gérer les utilisateurs</small>
-                  </div>
-                </a>
-              </li>
-              <li><hr class="dropdown-divider my-2"></li>
-              <li>
-                <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded" 
-                   href="#logout"
-                   style="transition: all 0.2s ease;">
-                  <i class='bx bx-log-out me-2'></i>
-                  <div>
-                    <h6 class="mb-0">Déconnexion</h6>
-                    <small class="text-muted">Quitter la session</small>
-                  </div>
-                </a>
-              </li>
-            </ul>
-          </li>
-          
-        </ul>
-      </div>
-    </div>
-  </nav>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div id="navbarSupportedContent"></div>
+        </div>
+    </nav>
   
   <!-- Dashboard Section -->
-  <section class="dashboard-container">
-    <div class="dashboard-card">
-        <h1>Gestion des utilisateurs</h1>
-        
-        <table class="user-table">
-            <thead>
-                <tr>
-                    <th>Nom d'utilisateur</th>
-                    <th>Email</th>
-                    <th>Rôle</th>
-                    <th>Date de création</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Khaled Djait</td>
-                    <td>kdjait@gmail.com</td>
-                    <td>Administrateur</td>
-                    <td>2025-03-20</td>
-                    <td class="actions">
-                        <button class="btn btn-action btn-edit" data-bs-toggle="modal" data-bs-target="#editUserModal" onclick="populateEditModal(1, 'Jean Dupont', 'jean.dupont@example.com', 'Administrateur')">Modifier</button>
-                        <button class="btn btn-action btn-delete" data-bs-toggle="modal" data-bs-target="#deleteUserModal" onclick="setDeleteUser(1, 'Jean Dupont')">Supprimer</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Louay Khalifa</td>
-                    <td>louay123@gamil.com</td>
-                    <td>Utilisateur</td>
-                    <td>2025-03-20</td>
-                    <td class="actions">
-                        <button class="btn btn-action btn-edit" data-bs-toggle="modal" data-bs-target="#editUserModal" onclick="populateEditModal(2, 'Marie Dubois', 'marie.dubois@example.com', 'Utilisateur')">Modifier</button>
-                        <button class="btn btn-action btn-delete" data-bs-toggle="modal" data-bs-target="#deleteUserModal" onclick="setDeleteUser(2, 'Marie Dubois')">Supprimer</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Jasser Yahyaoui</td>
-                    <td>jasseryahyaoui@gmail.com</td>
-                    <td>Utilisateur</td>
-                    <td>2025-03-20</td>
-                    <td class="actions">
-                        <button class="btn btn-action btn-edit" data-bs-toggle="modal" data-bs-target="#editUserModal" onclick="populateEditModal(3, 'Paul Martin', 'paul.martin@example.com', 'Utilisateur')">Modifier</button>
-                        <button class="btn btn-action btn-delete" data-bs-toggle="modal" data-bs-target="#deleteUserModal" onclick="setDeleteUser(3, 'Paul Martin')">Supprimer</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+<section class="dashboard-container">
+        <div class="container">
+            <div class="admin-card" data-aos="fade-up">
+                <h2 style="text-align: center;">Gestion des Templates</h2>
 
-        
-        <button class="btn btn-primary add-user-btn" data-bs-toggle="modal" data-bs-target="#addUserModal">Ajouter un utilisateur</button>
-    </div>
-
-    <!-- Edit User Modal -->
-    <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editUserModalLabel">Modifier l'utilisateur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="d-flex justify-content-end mb-3">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTemplateModal">
+                        <i class="fas fa-plus me-2"></i> Ajouter un Template
+                    </button>
                 </div>
-                <div class="modal-body">
-                    <form id="editUserForm">
-                        <input type="hidden" id="editUserId">
-                        <div class="form-group">
-                            <i class='bx bxs-user input-icon'></i>
-                            <input type="text" class="form-control" id="editName" placeholder="Nom" required>
-                            <div class="invalid-feedback">Veuillez entrer un nom valide.</div>
-                        </div>
-                        <div class="form-group">
-                            <i class='bx bxs-envelope input-icon'></i>
-                            <input type="email" class="form-control" id="editEmail" placeholder="Email" required>
-                            <div class="invalid-feedback">Veuillez entrer un email valide.</div>
-                        </div>
-                        <div class="form-group">
-                            <i class='bx bxs-shield input-icon'></i>
-                            <select class="form-control" id="editRole" required>
-                                <option value="" disabled selected>Sélectionner un rôle</option>
-                                <option value="Administrateur">Administrateur</option>
-                                <option value="Utilisateur">Utilisateur</option>
-                            </select>
-                            <div class="invalid-feedback">Veuillez sélectionner un rôle.</div>
-                        </div>
-                    </form>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Description</th>
+                                <th>Thème</th>
+                                <th>Image</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="templateTableBody">
+                            <!-- Templates will be dynamically populated here -->
+                        </tbody>
+                    </table>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-primary" onclick="saveUserChanges()">Enregistrer</button>
+                <div id="noTemplatesMessage" class="text-center text-muted mt-3" style="display: none;">
+                    Aucun template disponible. Ajoutez-en un pour commencer !
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Add User Modal -->
-    <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+    <!-- Add Template Modal -->
+    <div class="modal fade" id="addTemplateModal" tabindex="-1" aria-labelledby="addTemplateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addUserModalLabel">Ajouter un utilisateur</h5>
+                    <h5 class="modal-title" id="addTemplateModalLabel">Ajouter un Template</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="addUserForm">
-                        <div class="form-group">
-                            <i class='bx bxs-user input-icon'></i>
-                            <input type="text" class="form-control" id="fullName" placeholder="Nom" required>
-                            <div class="invalid-feedback">Veuillez entrer votre nom complet</div>
+                    <form id="addTemplateForm">
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">Nom du Template</label>
+                            <input type="text" class="form-control" id="templateName" required>
+                            <div id="nameError" class="error-message">Ce nom est déjà pris.</div>
                         </div>
-            
-                        <div class="form-group">
-                            <i class='bx bxs-user input-icon'></i>
-                            <input type="text" class="form-control" id="fullName" placeholder="Prenom" required>
-                            <div class="invalid-feedback">Veuillez entrer votre Prenom</div>
+                        <div class="mb-3">
+                            <label for="templateDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="templateDescription" rows="4" required></textarea>
                         </div>
-                        
-                        <div class="form-group">
-                            <i class='bx bxs-user-circle input-icon'></i>
-                            <input type="text" class="form-control" id="username" placeholder="Nom d'utilisateur" required>
-                            <div class="invalid-feedback">Veuillez choisir un nom d'utilisateur</div>
-                            <div class="valid-feedback">Nom d'utilisateur disponible</div>
+                        <div class="mb-3">
+                            <label for="templateTheme" class="form-label">Thème</label>
+                            <select class="form-select" id="templateTheme" required>
+                                <option value="default">Default</option>
+                                <option value="dark">Dark</option>
+                                <option value="material">Material</option>
+                                <option value="bootstrap">Bootstrap</option>
+                            </select>
                         </div>
-                        
-                        
-                        <div class="form-group">
-                            <i class='bx bx-envelope input-icon'></i>
-                            <input type="email" class="form-control" id="email" placeholder="Adresse email" required>
-                            <div class="invalid-feedback">Veuillez entrer une adresse email valide</div>
+                        <div class="mb-3">
+                            <label for="templateImage" class="form-label">Image de prévisualisation (URL)</label>
+                            <input type="url" class="form-control" id="templateImage" required>
                         </div>
-                        
-                        <div class="form-group">
-                            <i class='bx bxs-lock-alt input-icon'></i>
-                            <input type="password" class="form-control" id="password" placeholder="Mot de passe" required>
-                            <div class="invalid-feedback">Le mot de passe doit contenir au moins 8 caractères</div>
-                            <div class="password-strength">
-                                <div class="strength-bar" id="strengthBar"></div>
+                        <div class="mb-3">
+                            <label for="templateZip" class="form-label">Fichier ZIP</label>
+                            <div class="file-upload">
+                                <input type="file" id="templateZip" accept=".zip" required>
+                                <p id="fileName">Glissez-déposez un fichier ZIP ou cliquez pour sélectionner</p>
                             </div>
                         </div>
+                        <button type="submit" class="btn btn-primary w-100">Ajouter</button>
                     </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-primary" onclick="addUser()">Ajouter</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Delete User Modal -->
-    <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+    <!-- Edit Template Modal -->
+    <div class="modal fade" id="editTemplateModal" tabindex="-1" aria-labelledby="editTemplateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteUserModalLabel">Confirmer la suppression</h5>
+                    <h5 class="modal-title" id="editTemplateModalLabel">Modifier un Template</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Voulez-vous vraiment supprimer l'utilisateur <strong id="deleteUserName"></strong> ? Cette action est irréversible.</p>
-                    <input type="hidden" id="deleteUserId">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-delete" onclick="deleteUser()">Supprimer</button>
+                    <form id="editTemplateForm">
+                        <input type="hidden" id="editTemplateId">
+                        <div class="mb-3">
+                            <label for="editTemplateName" class="form-label">Nom du Template</label>
+                            <input type="text" class="form-control" id="editTemplateName" required>
+                            <div id="editNameError" class="error-message">Ce nom est déjà pris.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTemplateDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="editTemplateDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTemplateTheme" class="form-label">Thème</label>
+                            <select class="form-select" id="editTemplateTheme" required>
+                                <option value="default">Default</option>
+                                <option value="dark">Dark</option>
+                                <option value="material">Material</option>
+                                <option value="bootstrap">Bootstrap</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTemplateImage" class="form-label">Image de prévisualisation (URL)</label>
+                            <input type="url" class="form-control" id="editTemplateImage" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTemplateZip" class="form-label">Fichier ZIP (optionnel)</label>
+                            <div class="file-upload">
+                                <input type="file" id="editTemplateZip" accept=".zip">
+                                <p id="editFileName">Glissez-déposez un fichier ZIP ou cliquez pour sélectionner</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Modifier</button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
-  </section>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteTemplateModal" tabindex="-1" aria-labelledby="deleteTemplateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteTemplateModalLabel">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer le template "<span id="deleteTemplateName"></span>" ?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
   <!-- Footer -->
   <footer class="py-5">

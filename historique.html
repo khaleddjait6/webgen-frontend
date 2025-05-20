@@ -17,6 +17,7 @@
     <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/aos.css">
+        <script src="script.js"></script>
     <style>
         :root {
             --primary: #42b983; /* Couleur Vue.js */
@@ -365,25 +366,16 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="#">
                 <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse ms-auto" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item mx-lg-3"><a class="nav-link" href="#features">Fonctionnalités</a></li>
-                    <li class="nav-item mx-lg-3"><a class="nav-link" href="#templates">Templates</a></li>
-                    <li class="nav-item mx-lg-3"><a class="nav-link" href="#how-it-works">Fonctionnement</a></li>
-                    <li class="nav-item mx-lg-3"><a class="nav-link active" href="#">Historique</a></li>
-                    <li class="nav-item ms-lg-4">
-                        <a class="btn btn-outline-primary" href="#logout">Déconnexion</a>
-                    </li>
-                </ul>
-            </div>
+            <div id="navbarSupportedContent"></div>
         </div>
     </nav>
 
@@ -549,34 +541,7 @@
         });
 
         // Mock projects data (in production, fetch from API)
-        let mockProjects = [
-            {
-                id: 1,
-                name: 'My Dashboard App',
-                creationDate: '2025-05-01T10:30:00Z',
-                options: {
-                    vueVersion: 3,
-                    router: true,
-                    pinia: true,
-                    typescript: false,
-                    eslint: true,
-                    theme: 'material'
-                }
-            },
-            {
-                id: 2,
-                name: 'E-commerce Store',
-                creationDate: '2025-04-28T14:20:00Z',
-                options: {
-                    vueVersion: 3,
-                    router: true,
-                    pinia: false,
-                    typescript: true,
-                    eslint: false,
-                    theme: 'bootstrap'
-                }
-            }
-        ];
+        let mockProjects = JSON.parse(localStorage.getItem('vueProjects')) || [];
 
         // Project History Manager Class
         class ProjectHistoryManager {
@@ -616,7 +581,7 @@
                 // Delete Confirmation
                 this.elements.confirmDeleteBtn.addEventListener('click', () => this.handleDeleteProject());
 
-                // Search Input
+                // Search Input - Utiliser l'événement input pour une recherche en temps réel
                 this.elements.projectSearch.addEventListener('input', () => this.handleSearch());
             }
 
@@ -626,6 +591,18 @@
                     project.name.toLowerCase().includes(searchTerm)
                 );
                 this.renderProjects(filteredProjects);
+
+                // Afficher le message "Aucun projet trouvé" si nécessaire
+                if (filteredProjects.length === 0) {
+                    this.elements.noProjectsMessage.style.display = 'block';
+                    this.elements.noProjectsMessage.innerHTML = `
+                        <h4>Aucun projet trouvé</h4>
+                        <p>Aucun projet ne correspond à votre recherche "${searchTerm}"</p>
+                        <a href="#generator">Générer un nouveau projet</a>
+                    `;
+                } else {
+                    this.elements.noProjectsMessage.style.display = 'none';
+                }
             }
 
             renderProjects(projects = mockProjects) {
@@ -748,6 +725,10 @@ Pour démarrer:
                     ...mockProjects[index],
                     name: formData.name
                 };
+
+                // Save to localStorage
+                localStorage.setItem('vueProjects', JSON.stringify(mockProjects));
+
                 this.handleSearch(); // Re-render with current search term
                 this.elements.editProjectModal.hide();
                 this.elements.editProjectForm.reset();
@@ -764,9 +745,11 @@ Pour démarrer:
             handleDeleteProject() {
                 const projectId = parseInt(this.elements.confirmDeleteBtn.dataset.id);
                 try {
-                    // Simulate potential error (e.g., server issue)
-                    if (Math.random() < 0.1) throw new Error('Simulated server error');
                     mockProjects = mockProjects.filter(p => p.id !== projectId);
+                    
+                    // Save to localStorage
+                    localStorage.setItem('vueProjects', JSON.stringify(mockProjects));
+                    
                     this.handleSearch(); // Re-render with current search term
                     this.elements.deleteProjectModal.hide();
                 } catch (error) {

@@ -15,7 +15,7 @@ module.exports = {
     static: './dist',                  // folder to serve
     open: true,                        // auto-opens browser
     hot: true,                         // HMR
-    port: 8080
+    port: 8085
   },
   plugins: [
     new HtmlWebpackPlugin({
