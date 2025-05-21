@@ -1,6 +1,6 @@
 async function dynamicHeader() {
-    const token = localStorage.getItem('token');
-    const connectuser = localStorage.getItem('connectuser');
+    const token = JSON.parse(localStorage.getItem('token'))?.token;
+    const connectuser = JSON.parse(localStorage.getItem('connectuser'))?.user;
     let navbarSupportedContent = '';
     let user = null;
 
@@ -9,7 +9,7 @@ async function dynamicHeader() {
 
     if (connectuser && token) {
         try {
-            const response = await fetch(`http://localhost:3000/auth/user/${connectuser}`, {
+            const response = await fetch(`http://localhost:3000/auth/user/${connectuser._id}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'

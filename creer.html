@@ -428,9 +428,9 @@
         const API_URL = 'https://data.mongodb-api.com/app/YOUR_APP_ID/endpoint/data/v1/action/'; // Replace with your MongoDB App ID
 
         // Form submission
-        const form = document.getElementById('registerForm');
+        const registrationForm = document.getElementById('registerForm');
 
-        form.addEventListener('submit', async function(e) {
+        registrationForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
             let isValid = true;
@@ -480,10 +480,11 @@
             // Validate confirm password
             showFeedback(document.getElementById('confirmPassword'), password === confirmPassword);
             if (password !== confirmPassword) isValid = false;
+            
 
            if (isValid) {
                  try {
-                   const res = await fetch('http://localhost:3000/user/register', {
+                   const res = await fetch('http://localhost:3000/auth/register', {
                        method: 'POST',
                        headers: { 'Content-Type': 'application/json' },
                        body: JSON.stringify({
@@ -494,8 +495,10 @@
                            password: password          // hash on the server
                        })
                    });
+                   
 
                    const data = await res.json();
+                   
                    if (res.ok) {
                        alert('Inscription réussie ! Redirection vers la connexion…');
                        window.location.href = 'connecter.html';
