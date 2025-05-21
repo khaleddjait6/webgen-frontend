@@ -7,8 +7,7 @@
   <meta name="description"
     content="Générez des applications Vue.js professionnelles en quelques clics. Choisissez vos templates, dépendances et démarrez immédiatement.">
   <title>VueGen | Générateur d'Applications Vue.js</title>
-  <!-- Favicon -->
-  <link rel="icon" href="images/favicon.png" type="image/png">
+
   <!-- Boxicons -->
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <!-- Bootstrap CSS -->
@@ -397,7 +396,7 @@
   <!-- Navigation -->
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" href="index.html">
                 <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -521,9 +520,10 @@
                     <button class="btn btn-outline-primary" data-filter="portfolio">Portfolio</button>
                     <button class="btn btn-outline-primary" data-filter="blog">Blog</button>
                 </div>
-                <div class="col-12 text-end admin-controls" id="adminControls"></div>
             </div>
-            <div class="row g-4" id="templateGrid"></div>
+            <div class="row g-4" id="templateGrid">
+                <!-- Les templates seront chargés dynamiquement ici -->
+            </div>
         </div>
     </section>
 
@@ -822,26 +822,29 @@
   <!-- FileSaver.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
   <script>
-    // Initialisation des animations AOS
+    // Initialize AOS animation library
     AOS.init({
-      duration: 800,
-      easing: 'ease-in-out'
+        duration: 800,
+        easing: 'ease-in-out',
+        once: true
     });
 
-    // Défilement fluide
+    // Initialize navigation
+    document.addEventListener('DOMContentLoaded', async () => {
+        await dynamicHeader();
+    });
+
+    // Smooth scrolling
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      if (!anchor.hasAttribute('data-bs-toggle')) {
-        anchor.addEventListener('click', function (e) {
-          e.preventDefault();
-          const targetId = this.getAttribute('href');
-          const target = document.querySelector(targetId);
-          if (target) {
-            target.scrollIntoView({
-              behavior: 'smooth'
+        if (!anchor.hasAttribute('data-bs-toggle')) {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
             });
-          }
-        });
-      }
+        }
     });
 
     // Mise à jour de la commande du générateur
@@ -869,7 +872,7 @@
       if (!user || !user.email) {
         // Afficher une alerte et rediriger vers la page de connexion
         alert('Veuillez vous connecter pour télécharger un projet');
-        window.location.href = 'connexion.html';
+        window.location.href = 'connecter.html';
         return;
       }
 
@@ -1299,6 +1302,85 @@ Pour démarrer:
           window.location.reload();
         });
       }
+    });
+  </script>
+
+  <script>
+    // Fonction pour charger et afficher les templates
+    function loadTemplates() {
+      const templateGrid = document.getElementById('templateGrid');
+      const savedTemplates = localStorage.getItem('templates');
+      
+      if (savedTemplates) {
+        const templates = JSON.parse(savedTemplates);
+        const activeTemplates = templates.filter(template => template.active);
+        
+        templateGrid.innerHTML = activeTemplates.map(template => `
+          <div class="col-md-4" data-aos="fade-up" data-category="${template.theme.toLowerCase()}">
+            <div class="template-card card h-100">
+              <img src="${template.image}" class="card-img-top" alt="${template.name}">
+              <div class="card-body">
+                <h5 class="card-title">${template.name}</h5>
+                <p class="card-text">${template.description}</p>
+                <div class="d-flex justify-content-between">
+                  <button class="btn btn-primary btn-sm customize-template" data-template-id="${template.id}">
+                    <i class="fas fa-cogs me-2"></i> Personnaliser
+                  </button>
+                  <button class="btn btn-outline-primary btn-sm download-template" data-template-id="${template.id}" data-name="${template.name}">
+                    <i class="fas fa-download me-2"></i> Télécharger
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // Ajouter les gestionnaires d'événements pour les boutons de téléchargement
+        document.querySelectorAll('.download-template').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || !user.email) {
+              alert('Veuillez vous connecter pour télécharger ce template');
+              window.location.href = 'connecter.html';
+              return;
+            }
+            // Si l'utilisateur est connecté, procéder au téléchargement
+            const templateId = btn.dataset.templateId;
+            const templateName = btn.dataset.name;
+            const template = templates.find(t => t.id === parseInt(templateId));
+            if (template && template.zipFile) {
+              // Logique de téléchargement ici
+              console.log(`Téléchargement du template: ${templateName}`);
+            } else {
+              alert('Le fichier ZIP n\'est pas disponible pour ce template');
+            }
+          });
+        });
+      }
+    }
+
+    // Charger les templates au chargement de la page
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTemplates();
+      
+      // Gestion des filtres
+      document.querySelectorAll('.template-filter .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.template-filter .btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          const filter = btn.dataset.filter;
+          const templates = document.querySelectorAll('#templateGrid > div');
+          
+          templates.forEach(template => {
+            if (filter === 'all' || template.dataset.category === filter) {
+              template.style.display = 'block';
+            } else {
+              template.style.display = 'none';
+            }
+          });
+        });
+      });
     });
   </script>
 

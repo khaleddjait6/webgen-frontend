@@ -4,7 +4,7 @@
     <title>VueGen | Tableau de bord administrateur</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Générez des applications Vue.js professionnelles en quelques clics. Choisissez vos templates, dépendances et démarrez immédiatement.">
+    <meta name="description" content="Gérez les utilisateurs de VueGen.">
     
     <!-- Favicon -->
     <link rel="icon" href="images/favicon.png" type="image/png">
@@ -17,11 +17,10 @@
     <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/aos.css">
-        <script src="script.js"></script>
-        <script src="dashboard.js"></script>
+    <script src="script.js"></script>
     <style>
         :root {
-            --primary: #42b983; /* Couleur Vue.js */
+            --primary: #42b983;
             --primary-dark: #3aa876;
             --primary-light: #e8f5e9;
             --dark: #1a1a1a;
@@ -58,298 +57,24 @@
             box-shadow: 0 4px 8px rgba(66, 185, 131, 0.3);
         }
         
-        .btn-outline-primary {
-            border-color: var(--primary);
-            color: var(--primary);
-            transition: all 0.3s ease;
-        }
-        
-        .btn-outline-primary:hover {
-            background-color: var(--primary);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(66, 185, 131, 0.3);
-        }
-        
-        .nav-link {
-            font-weight: 500;
-            color: var(--dark);
-            transition: color 0.2s ease;
-            position: relative;
-        }
-        
-        .nav-link:hover {
-            color: var(--primary);
-        }
-        
-        .nav-link:after {
-            content: '';
-            position: absolute;
-            width: 0;
-            height: 2px;
-            bottom: 0;
-            left: 0;
-            background-color: var(--primary);
-            transition: width 0.3s ease;
-        }
-        
-        .nav-link:hover:after {
-            width: 100%;
-        }
-        
-        .text-primary {
-            color: var(--primary) !important;
-        }
-        
-        .bg-primary {
-            background-color: var(--primary) !important;
-        }
-
-        /* Dashboard Container */
         .dashboard-container {
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
+            padding: 3rem 0;
             flex-grow: 1;
-            padding: 2rem 0;
         }
 
         .dashboard-card {
-            width: 100%;
-            max-width: 900px;
-            background: white;
-            border-radius: 16px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: none;
-        }
-
-        .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-        }
-
-        .dashboard-card h1 {
-            font-size: 28px;
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--dark);
-            font-weight: 700;
-        }
-
-        /* Table Styles */
-        .user-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            background-color: white;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-
-        .user-table th, .user-table td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid var(--gray-light);
-        }
-
-        .user-table th {
-            background-color: var(--primary-light);
-            color: var(--dark);
-            font-weight: 600;
-        }
-
-        .user-table td {
-            color: var(--dark);
-            font-size: 14px;
-        }
-
-        .user-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .user-table .actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn-action {
-            padding: 8px 16px;
-            font-size: 14px;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-
-        .btn-edit {
-            background-color: var(--primary);
-            border-color: var(--primary);
-            color: white;
-        }
-
-        .btn-edit:hover {
-            background-color: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        .btn-delete {
-            background-color: #dc3545;
-            border-color: #dc3545;
-            color: white;
-        }
-
-        .btn-delete:hover {
-            background-color: #c82333;
-            border-color: #c82333;
-        }
-
-        /* Add User Button */
-        .add-user-btn {
-            display: block;
-            width: 200px;
-            margin: 0 auto;
-            text-align: center;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 16px;
-        }
-
-        /* Modal Styles */
-        .modal-content {
-            border-radius: 12px;
-            border: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-header {
-            border-bottom: 1px solid var(--gray-light);
-            padding: 20px;
-        }
-
-        .modal-title {
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .modal-body {
-            padding: 20px;
-        }
-
-        .modal-footer {
-            border-top: 1px solid var(--gray-light);
-            padding: 15px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .form-control {
-            height: 45px;
-            border-radius: 8px;
-            border: 1px solid var(--gray-light);
-            padding: 10px 15px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(66, 185, 131, 0.2);
-        }
-
-        .form-control.is-invalid {
-            border-color: #dc3545;
-        }
-
-        .invalid-feedback {
-            font-size: 12px;
-            color: #dc3545;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--gray);
-            transition: color 0.3s ease;
-        }
-
-        .form-control:focus + .input-icon {
-            color: var(--primary);
-        }
-
-        /* Footer */
-        footer {
-            background-color: var(--dark);
-            color: white;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        footer a {
-            color: white;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        footer a:hover {
-            color: var(--primary);
-        }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 576px) {
-            .dashboard-card {
-                padding: 20px;
-                margin: 0 15px;
-            }
-
-            .dashboard-card h1 {
-                font-size: 24px;
-            }
-
-            .user-table th, .user-table td {
-                padding: 10px;
-                font-size: 12px;
-            }
-
-            .user-table .actions {
-                flex-direction: column;
-                gap: 5px;
-            }
-
-            .btn-action {
-                padding: 6px 12px;
-                font-size: 12px;
-            }
-
-            .add-user-btn {
-                width: 100%;
-                font-size: 14px;
-            }
-
-            .form-control {
-                height: 40px;
-                font-size: 14px;
-            }
-        }
-
-        /* Template Management Styles */
-        .admin-card {
             background: white;
             border-radius: 16px;
             padding: 30px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             margin-bottom: 2rem;
+        }
+
+        .dashboard-card h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
         }
 
         .table-responsive {
@@ -375,13 +100,6 @@
             padding: 15px;
         }
 
-        .table img {
-            width: 80px;
-            height: 50px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-
         .action-btn {
             padding: 8px 12px;
             font-size: 14px;
@@ -389,48 +107,62 @@
             border-radius: 8px;
         }
 
-        .btn-archive {
-            background-color: #ffc107;
-            border-color: #ffc107;
+        .btn-edit {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
         }
 
-        .btn-archive:hover {
-            background-color: #e0a800;
-            border-color: #e0a800;
+        .btn-delete {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
         }
 
-        .error-message {
-            color: #dc3545;
-            font-size: 14px;
-            margin-top: 5px;
-            display: none;
+        .btn-add {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            margin-bottom: 20px;
         }
 
-        .file-upload {
-            border: 2px dashed var(--gray-light);
-            border-radius: 8px;
+        .modal-content {
+            border-radius: 16px;
             padding: 20px;
-            text-align: center;
-            cursor: pointer;
+        }
+
+        .modal-header {
+            border-bottom: none;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid var(--gray-light);
+            height: 45px;
             transition: all 0.3s ease;
         }
 
-        .file-upload:hover {
+        .form-control:focus {
             border-color: var(--primary);
-            background-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(66, 185, 131, 0.2);
         }
 
-        .file-upload input {
-            display: none;
+        .form-label {
+            font-weight: 500;
+            color: var(--dark);
         }
     </style>
 </head>
-<body data-spy="scroll" data-target=".navbar" data-offset="100">
-  
-  <!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" href="index.html">
                 <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -440,80 +172,70 @@
             <div id="navbarSupportedContent"></div>
         </div>
     </nav>
-  
-  <!-- Dashboard Section -->
-<section class="dashboard-container">
+
+    <!-- Dashboard Section -->
+    <section class="dashboard-container">
         <div class="container">
-            <div class="admin-card" data-aos="fade-up">
-                <h2 style="text-align: center;">Gestion des Templates</h2>
+            <div class="dashboard-card" data-aos="fade-up">
+                <h2 style="text-align: center;">Gestion des Utilisateurs</h2>
 
                 <div class="d-flex justify-content-end mb-3">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTemplateModal">
-                        <i class="fas fa-plus me-2"></i> Ajouter un Template
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                        <i class="fas fa-plus me-2"></i> Ajouter un Utilisateur
                     </button>
                 </div>
+
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>Nom</th>
-                                <th>Description</th>
-                                <th>Thème</th>
-                                <th>Image</th>
-                                <th>Statut</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Date de création</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="templateTableBody">
-                            <!-- Templates will be dynamically populated here -->
+                        <tbody id="userTableBody">
+                            <!-- Les utilisateurs seront ajoutés ici dynamiquement -->
                         </tbody>
                     </table>
                 </div>
-                <div id="noTemplatesMessage" class="text-center text-muted mt-3" style="display: none;">
-                    Aucun template disponible. Ajoutez-en un pour commencer !
+                <div id="noUsersMessage" class="text-center text-muted mt-3" style="display: none;">
+                    Aucun utilisateur disponible.
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Add Template Modal -->
-    <div class="modal fade" id="addTemplateModal" tabindex="-1" aria-labelledby="addTemplateModalLabel" aria-hidden="true">
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addTemplateModalLabel">Ajouter un Template</h5>
+                    <h5 class="modal-title" id="addUserModalLabel">Ajouter un Utilisateur</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="addTemplateForm">
+                    <form id="addUserForm">
                         <div class="mb-3">
-                            <label for="templateName" class="form-label">Nom du Template</label>
-                            <input type="text" class="form-control" id="templateName" required>
-                            <div id="nameError" class="error-message">Ce nom est déjà pris.</div>
+                            <label for="username" class="form-label">Nom d'utilisateur</label>
+                            <input type="text" class="form-control" id="username" required>
                         </div>
                         <div class="mb-3">
-                            <label for="templateDescription" class="form-label">Description</label>
-                            <textarea class="form-control" id="templateDescription" rows="4" required></textarea>
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" required>
                         </div>
                         <div class="mb-3">
-                            <label for="templateTheme" class="form-label">Thème</label>
-                            <select class="form-select" id="templateTheme" required>
-                                <option value="default">Default</option>
-                                <option value="dark">Dark</option>
-                                <option value="material">Material</option>
-                                <option value="bootstrap">Bootstrap</option>
+                            <label for="password" class="form-label">Mot de passe</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Rôle</label>
+                            <select class="form-select" id="role" required>
+                                <option value="Client">Client</option>
+                                <option value="Admin">Administrateur</option>
                             </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="templateImage" class="form-label">Image de prévisualisation (URL)</label>
-                            <input type="url" class="form-control" id="templateImage" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="templateZip" class="form-label">Fichier ZIP</label>
-                            <div class="file-upload">
-                                <input type="file" id="templateZip" accept=".zip" required>
-                                <p id="fileName">Glissez-déposez un fichier ZIP ou cliquez pour sélectionner</p>
-                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Ajouter</button>
                     </form>
@@ -522,45 +244,31 @@
         </div>
     </div>
 
-    <!-- Edit Template Modal -->
-    <div class="modal fade" id="editTemplateModal" tabindex="-1" aria-labelledby="editTemplateModalLabel" aria-hidden="true">
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="editTemplateModalLabel">Modifier un Template</h5>
+                    <h5 class="modal-title" id="editUserModalLabel">Modifier un Utilisateur</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="editTemplateForm">
-                        <input type="hidden" id="editTemplateId">
+                    <form id="editUserForm">
+                        <input type="hidden" id="editUserId">
                         <div class="mb-3">
-                            <label for="editTemplateName" class="form-label">Nom du Template</label>
-                            <input type="text" class="form-control" id="editTemplateName" required>
-                            <div id="editNameError" class="error-message">Ce nom est déjà pris.</div>
+                            <label for="editUsername" class="form-label">Nom d'utilisateur</label>
+                            <input type="text" class="form-control" id="editUsername" required>
                         </div>
                         <div class="mb-3">
-                            <label for="editTemplateDescription" class="form-label">Description</label>
-                            <textarea class="form-control" id="editTemplateDescription" rows="4" required></textarea>
+                            <label for="editEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editEmail" required>
                         </div>
                         <div class="mb-3">
-                            <label for="editTemplateTheme" class="form-label">Thème</label>
-                            <select class="form-select" id="editTemplateTheme" required>
-                                <option value="default">Default</option>
-                                <option value="dark">Dark</option>
-                                <option value="material">Material</option>
-                                <option value="bootstrap">Bootstrap</option>
+                            <label for="editRole" class="form-label">Rôle</label>
+                            <select class="form-select" id="editRole" required>
+                                <option value="Client">Client</option>
+                                <option value="Admin">Administrateur</option>
                             </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="editTemplateImage" class="form-label">Image de prévisualisation (URL)</label>
-                            <input type="url" class="form-control" id="editTemplateImage" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="editTemplateZip" class="form-label">Fichier ZIP (optionnel)</label>
-                            <div class="file-upload">
-                                <input type="file" id="editTemplateZip" accept=".zip">
-                                <p id="editFileName">Glissez-déposez un fichier ZIP ou cliquez pour sélectionner</p>
-                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Modifier</button>
                     </form>
@@ -570,15 +278,15 @@
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div class="modal fade" id="deleteTemplateModal" tabindex="-1" aria-labelledby="deleteTemplateModalLabel" aria-hidden="true">
+    <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteTemplateModalLabel">Confirmer la suppression</h5>
+                    <h5 class="modal-title" id="deleteUserModalLabel">Confirmer la suppression</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Êtes-vous sûr de vouloir supprimer le template "<span id="deleteTemplateName"></span>" ?</p>
+                    <p>Êtes-vous sûr de vouloir supprimer l'utilisateur "<span id="deleteUserName"></span>" ?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -588,149 +296,9 @@
         </div>
     </div>
 
-  <!-- Footer -->
-  <footer class="py-5">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-4 mb-4 mb-lg-0">
-          <h2 class="h4 text-white mb-4">VueGen</h2>
-          <p>Le générateur d'applications Vue.js pour développer plus vite et mieux.</p>
-          <div class="mt-4">
-            <a href="#" class="text-white me-3"><i class="fab fa-github fa-lg"></i></a>
-            <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
-            <a href="#" class="text-white me-3"><i class="fab fa-linkedin fa-lg"></i></a>
-          </div>
-        </div>
-        <div class="col-md-2 col-6 mb-4">
-          <h5 class="h6 text-white mb-3">Produit</h5>
-          <ul class="list-unstyled">
-            <li class="mb-2"><a href="#">Fonctionnalités</a></li>
-            <li class="mb-2"><a href="#">Templates</a></li>
-            <li class="mb-2"><a href="#">Tarifs</a></li>
-          </ul>
-        </div>
-        <div class="col-md-2 col-6 mb-4">
-          <h5 class="h6 text-white mb-3">Ressources</h5>
-          <ul class="list-unstyled">
-            <li class="mb-2"><a href="#">Documentation</a></li>
-            <li class="mb-2"><a href="#">Tutoriels</a></li>
-            <li class="mb-2"><a href="#">Blog</a></li>
-          </ul>
-        </div>
-        <div class="col-md-2 col-6 mb-4">
-          <h5 class="h6 text-white mb-3">Entreprise</h5>
-          <ul class="list-unstyled">
-            <li class="mb-2"><a href="#">À propos</a></li>
-            <li class="mb-2"><a href="#">Carrières</a></li>
-            <li class="mb-2"><a href="#">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <hr class="my-4 bg-secondary">
-      <div class="row align-items-center">
-        <div class="col-md-6 text-center text-md-start">
-          <p class="mb-0 small">© 2023 VueGen. Tous droits réservés.</p>
-        </div>
-        <div class="col-md-6 text-center text-md-end">
-          <div class="footer-links">
-            <a href="#" class="small">Conditions d'utilisation</a>
-            <a href="#" class="small">Politique de confidentialité</a>
-            <a href="#" class="small">Mentions légales</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    // Populate Edit Modal with user data
-    function populateEditModal(id, name, email, role) {
-        document.getElementById('editUserId').value = id;
-        document.getElementById('editName').value = name;
-        document.getElementById('editEmail').value = email;
-        document.getElementById('editRole').value = role;
-    }
-
-    // Set Delete Modal data
-    function setDeleteUser(id, name) {
-        document.getElementById('deleteUserId').value = id;
-        document.getElementById('deleteUserName').textContent = name;
-    }
-
-    // Validate form fields
-    function validateForm(formId) {
-        const form = document.getElementById(formId);
-        let isValid = true;
-        const inputs = form.querySelectorAll('input, select');
-        
-        inputs.forEach(input => {
-            input.classList.remove('is-invalid');
-            if (!input.value) {
-                input.classList.add('is-invalid');
-                isValid = false;
-            } else if (input.type === 'email' && !/\S+@\S+\.\S+/.test(input.value)) {
-                input.classList.add('is-invalid');
-                isValid = false;
-            } else if (input.id === 'addPassword' && input.value.length < 6) {
-                input.classList.add('is-invalid');
-                isValid = false;
-            }
-        });
-
-        return isValid;
-    }
-
-    // Save User Changes
-    function saveUserChanges() {
-        if (validateForm('editUserForm')) {
-            const id = document.getElementById('editUserId').value;
-            const name = document.getElementById('editName').value;
-            const email = document.getElementById('editEmail').value;
-            const role = document.getElementById('editRole').value;
-            console.log(`User updated: ID=${id}, Name=${name}, Email=${email}, Role=${role}`);
-            // Simulate logging (replace with actual API call)
-            console.log('Action logged: User modification');
-            // Close modal
-            const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
-            modal.hide();
-            // TODO: Update table row (requires backend integration)
-        }
-    }
-
-    // Add New User
-    function addUser() {
-        if (validateForm('addUserForm')) {
-            const name = document.getElementById('addName').value;
-            const email = document.getElementById('addEmail').value;
-            const password = document.getElementById('addPassword').value;
-            const role = document.getElementById('addRole').value;
-            console.log(`New user added: Name=${name}, Email=${email}, Role=${role}`);
-            // Simulate logging (replace with actual API call)
-            console.log('Action logged: User addition');
-            // Close modal
-            const modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
-            modal.hide();
-            // TODO: Add new row to table (requires backend integration)
-        }
-    }
-
-    // Delete User
-    function deleteUser() {
-        const id = document.getElementById('deleteUserId').value;
-        console.log(`User deleted: ID=${id}`);
-        // Simulate logging (replace with actual API call)
-        console.log('Action logged: User deletion');
-        // Close modal
-        const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
-        modal.hide();
-        // TODO: Remove table row (requires backend integration)
-    }
-
-    // Initialize AOS
-    AOS.init();
-  </script>
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="dashboard.js"></script>
 </body>
 </html>

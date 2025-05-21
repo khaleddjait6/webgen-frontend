@@ -1,62 +1,144 @@
 async function checkAdminAccess() {
-    const connectuser = localStorage.getItem('connectuser');
-    if (!connectuser) {
-        window.location.href = 'connecter.html';
-        return false;
-    }
-
-    try {
-        const userResponse = await fetch(`http://localhost:3000/api/user/${connectuser}`);
-        if (!userResponse.ok) {
-            throw new Error('Utilisateur non trouvé');
-        }
-        const user = await userResponse.json();
-        if (user.role !== 'Admin') {
-            alert('Accès refusé : vous devez être administrateur');
-            window.location.href = 'index.html';
-            return false;
-        }
-        return true;
-    } catch (error) {
-        console.error('Erreur:', error);
-        alert('Erreur lors de la vérification des autorisations');
-        return false;
-    }
+    // Suppression de toute vérification de connexion pour test
+    return true;
 }
 
-async function loadUsers() {
-    try {
-        const response = await fetch('http://localhost:3000/api/users');
-        if (!response.ok) {
-            throw new Error('Erreur lors de la récupération des utilisateurs');
-        }
-        const users = await response.json();
-        const tbody = document.querySelector('.user-table tbody');
-        tbody.innerHTML = '';
-
-        users.forEach(user => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${user.username}</td>
-                <td>${user.email}</td>
-                <td>${user.role === 'Admin' ? 'Administrateur' : 'Utilisateur'}</td>
-                <td>${new Date(user.createdAt).toLocaleDateString('fr-FR')}</td>
-                <td class="actions">
-                    <button class="btn btn-action btn-edit" data-bs-toggle="modal" data-bs-target="#editUserModal" 
-                            onclick="populateEditModal('${user._id}', '${user.username}', '${user.email}', '${user.role}')">
-                        Modifier
-                    </button>
-                    <button class="btn btn-action btn-delete" data-bs-toggle="modal" data-bs-target="#deleteUserModal" 
-                            onclick="setDeleteUser('${user._id}', '${user.username}')">
-                        Supprimer
-                    </button>
-                </td>`;
-            tbody.appendChild(tr);
-        });
-    } catch (error) {
-        console.error('Erreur:', error);
-        alert('Erreur lors du chargement des utilisateurs');
+// Mock data pour les utilisateurs (à remplacer par l'API)
+let users = [
+    {
+        id: 1,
+        username: "admin",
+        email: "admin@example.com",
+        role: "Admin",
+        createdAt: "2024-01-01"
+    },
+    {
+        id: 2,
+        username: "user1",
+        email: "user1@example.com",
+        role: "Client",
+        createdAt: "2024-01-02"
     }
+];
+
+// Fonction pour charger les utilisateurs
+function loadUsers() {
+    const tbody = document.getElementById('userTableBody');
+    const noUsersMessage = document.getElementById('noUsersMessage');
+    
+    tbody.innerHTML = '';
+    
+    if (users.length === 0) {
+        noUsersMessage.style.display = 'block';
+        return;
+    }
+    
+    noUsersMessage.style.display = 'none';
+    
+    users.forEach(user => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${user.username}</td>
+            <td>${user.email}</td>
+            <td>${user.role}</td>
+            <td>${user.createdAt}</td>
+            <td>
+                <button class="btn btn-edit action-btn" onclick="openEditModal(${user.id})">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-delete action-btn" onclick="openDeleteModal(${user.id})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Fonction pour ouvrir le modal d'édition
+function openEditModal(userId) {
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+    
+    document.getElementById('editUserId').value = user.id;
+    document.getElementById('editUsername').value = user.username;
+    document.getElementById('editEmail').value = user.email;
+    document.getElementById('editRole').value = user.role;
+    
+    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+}
+
+// Fonction pour ouvrir le modal de suppression
+function openDeleteModal(userId) {
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+    
+    document.getElementById('deleteUserName').textContent = user.username;
+    document.getElementById('confirmDeleteBtn').onclick = () => deleteUser(userId);
+    
+    new bootstrap.Modal(document.getElementById('deleteUserModal')).show();
+}
+
+// Fonction pour ajouter un utilisateur
+function addUser(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+    
+    const newUser = {
+        id: users.length + 1,
+        username,
+        email,
+        role,
+        createdAt: new Date().toISOString().split('T')[0]
+    };
+    
+    users.push(newUser);
+    loadUsers();
+    
+    // Fermer le modal et réinitialiser le formulaire
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+    modal.hide();
+    event.target.reset();
+}
+
+// Fonction pour modifier un utilisateur
+function editUser(event) {
+    event.preventDefault();
+    
+    const userId = parseInt(document.getElementById('editUserId').value);
+    const username = document.getElementById('editUsername').value;
+    const email = document.getElementById('editEmail').value;
+    const role = document.getElementById('editRole').value;
+    
+    const userIndex = users.findIndex(u => u.id === userId);
+    if (userIndex === -1) return;
+    
+    users[userIndex] = {
+        ...users[userIndex],
+        username,
+        email,
+        role
+    };
+    
+    loadUsers();
+    
+    // Fermer le modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
+    modal.hide();
+}
+
+// Fonction pour supprimer un utilisateur
+function deleteUser(userId) {
+    users = users.filter(u => u.id !== userId);
+    loadUsers();
+    
+    // Fermer le modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
+    modal.hide();
 }
 
 async function loadTemplates() {
@@ -151,94 +233,6 @@ function validateForm(formId) {
     });
 
     return isValid;
-}
-
-async function addUser() {
-    if (!validateForm('addUserForm')) return;
-
-    const username = document.querySelector('#addUserModal #username').value;
-    const email = document.querySelector('#addUserModal #email').value;
-    const password = document.querySelector('#addUserModal #password').value;
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
-        document.querySelector('#addUserModal #email').classList.add('is-invalid');
-        return;
-    }
-    if (password.length < 8) {
-        document.querySelector('#addUserModal #password').classList.add('is-invalid');
-        return;
-    }
-
-    try {
-        const response = await fetch('http://localhost:3000/api/users', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, email, password, role: 'Client' })
-        });
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.message || 'Erreur lors de l\'ajout');
-        }
-        alert('Utilisateur ajouté avec succès');
-        document.querySelector('#addUserModal .btn-close').click();
-        loadUsers();
-    } catch (error) {
-        console.error('Erreur:', error);
-        alert(error.message);
-    }
-}
-
-async function saveUserChanges() {
-    if (!validateForm('editUserForm')) return;
-
-    const id = document.getElementById('editUserId').value;
-    const username = document.getElementById('editName').value;
-    const email = document.getElementById('editEmail').value;
-    const role = document.getElementById('editRole').value === 'Administrateur' ? 'Admin' : 'Client';
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
-        document.getElementById('editEmail').classList.add('is-invalid');
-        return;
-    }
-
-    try {
-        const response = await fetch(`http://localhost:3000/api/users/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, email, role })
-        });
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.message || 'Erreur lors de la modification');
-        }
-        alert('Utilisateur modifié avec succès');
-        document.querySelector('#editUserModal .btn-close').click();
-        loadUsers();
-    } catch (error) {
-        console.error('Erreur:', error);
-        alert(error.message);
-    }
-}
-
-async function deleteUser() {
-    const id = document.getElementById('deleteUserId').value;
-    try {
-        const response = await fetch(`http://localhost:3000/api/users/${id}`, {
-            method: 'DELETE'
-        });
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.message || 'Erreur lors de la suppression');
-        }
-        alert('Utilisateur supprimé avec succès');
-        document.querySelector('#deleteUserModal .btn-close').click();
-        loadUsers();
-    } catch (error) {
-        console.error('Erreur:', error);
-        alert(error.message);
-    }
 }
 
 async function addTemplate() {

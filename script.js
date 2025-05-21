@@ -1,24 +1,39 @@
 async function dynamicHeader() {
+    const token = localStorage.getItem('token');
     const connectuser = localStorage.getItem('connectuser');
     let navbarSupportedContent = '';
     let user = null;
 
-    if (connectuser) {
+    console.log('connectuser:', connectuser); // Débogage
+    console.log('token:', token); // Débogage
+
+    if (connectuser && token) {
         try {
-            // Interroger l'API pour récupérer les informations de l'utilisateur
-            const response = await fetch(`http://localhost:3000/auth/user/${connectuser}`);
+            const response = await fetch(`http://localhost:3000/auth/user/${connectuser}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
             if (response.ok) {
                 user = await response.json();
+                console.log('Utilisateur récupéré:', user); // Débogage
             } else {
-                console.error('Utilisateur non trouvé');
-                localStorage.removeItem('connectuser'); // Supprime l'ID invalide
+                console.error('Erreur API:', response.status, response.statusText);
+                localStorage.removeItem('connectuser');
+                localStorage.removeItem('token');
             }
         } catch (error) {
-            console.error('Erreur lors de la récupération de l\'utilisateur:', error);
+            console.error('Erreur lors de la récupération de l\'utilisateur:', error.message);
+            localStorage.removeItem('connectuser');
+            localStorage.removeItem('token');
         }
+    } else {
+        console.log('Token ou connectuser manquant dans localStorage');
     }
 
     if (user && user.role === 'Client') {
+        console.log('Affichage de la navbar Client');
         navbarSupportedContent = `
             <div class="collapse navbar-collapse ms-auto" id="navbarNav">
                 <ul class="navbar-nav">
@@ -38,6 +53,7 @@ async function dynamicHeader() {
                 </ul>
             </div>`;
     } else if (user && user.role === 'Admin') {
+        console.log('Affichage de la navbar Admin');
         navbarSupportedContent = `
             <div class="collapse navbar-collapse ms-auto" id="navbarNav">
                 <ul class="navbar-nav">
@@ -54,7 +70,7 @@ async function dynamicHeader() {
                             aria-labelledby="authDropdown" style="min-width: 220px; border-radius: 12px; margin-top: 10px;">
                             <li>
                                 <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded" 
-                                   href="#dashboard" style="transition: all 0.2s ease;">
+                                   href="dashboard.html" style="transition: all 0.2s ease;">
                                     <i class='bx bx-tachometer me-2'></i>
                                     <div>
                                         <h6 class="mb-0">Tableau de bord</h6>
@@ -78,6 +94,7 @@ async function dynamicHeader() {
                 </ul>
             </div>`;
     } else {
+        console.log('Affichage de la navbar par défaut (non connecté)');
         navbarSupportedContent = `
             <div class="collapse navbar-collapse ms-auto" id="navbarNav">
                 <ul class="navbar-nav">
@@ -129,14 +146,109 @@ async function dynamicHeader() {
     }
 
     document.getElementById('navbarSupportedContent').innerHTML = navbarSupportedContent;
+    return user;
 }
 
 // Fonction de déconnexion
 function logout() {
+    localStorage.removeItem('token');
     localStorage.removeItem('connectuser');
-    dynamicHeader(); // Rafraîchir la barre de navigation
-    window.location.href = 'index.html'; // Rediriger vers la page d'accueil
+    window.location.href = 'index.html';
 }
 
 // Appeler la fonction au chargement de la page
 document.addEventListener('DOMContentLoaded', dynamicHeader);
+
+const form = document.getElementById('loginForm');
+if (form) {
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        
+        let isValid = true;
+        const errorMessage = document.getElementById('errorMessage');
+        errorMessage.style.display = 'none';
+
+        // Validate fields
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        // Show feedback
+        const showFeedback = (element, isValid, message) => {
+            const feedback = element.nextElementSibling;
+            element.classList.remove('is-valid', 'is-invalid');
+            feedback.style.display = 'none';
+            if (!isValid) {
+                element.classList.add('is-invalid');
+                feedback.textContent = message;
+                feedback.style.display = 'block';
+            } else {
+                element.classList.add('is-valid');
+            }
+        };
+
+        // Validate email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        showFeedback(document.getElementById('email'), emailRegex.test(email), 'Veuillez entrer une adresse email valide');
+        if (!emailRegex.test(email)) isValid = false;
+
+        // Validate password
+        showFeedback(document.getElementById('password'), !!password, 'Veuillez entrer un mot de passe');
+        if (!password) isValid = false;
+
+        if (isValid) {
+            try {
+                const response = await fetch('http://localhost:3000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email.trim(),
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                console.log('Réponse de l\'API /auth/login:', data);
+
+                if (!response.ok) {
+                    // Gestion spécifique des erreurs selon le code HTTP
+                    if (response.status === 404) {
+                        errorMessage.textContent = 'Utilisateur non trouvé';
+                    } else if (response.status === 401) {
+                        errorMessage.textContent = 'Mot de passe incorrect';
+                    } else {
+                        errorMessage.textContent = data.message || 'Erreur de connexion';
+                    }
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+
+                // Vérifie que token et userId sont présents
+                if (!data.token || !data.userId) {
+                    errorMessage.textContent = 'Erreur : Réponse de l\'API incomplète';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+
+                // Stocke dans localStorage
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('connectuser', data.userId);
+                console.log('localStorage après stockage:', {
+                    token: localStorage.getItem('token'),
+                    connectuser: localStorage.getItem('connectuser')
+                });
+
+                // Mettre à jour la navigation avant la redirection
+                await dynamicHeader();
+                
+                // Rediriger vers la page d'accueil
+                window.location.replace('index.html');
+            } catch (error) {
+                console.error('Erreur réseau:', error.message);
+                errorMessage.textContent = 'Erreur de connexion au serveur';
+                errorMessage.style.display = 'block';
+            }
+        }
+    });
+}

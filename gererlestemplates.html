@@ -275,7 +275,7 @@
     <!-- Navigation -->
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" href="index.html">
                 <h2 class="mb-0 font-weight-bold">VueGen<span class="text-primary">.</span></h2>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -350,8 +350,14 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="templateImage" class="form-label">Image de prévisualisation (URL)</label>
-                            <input type="url" class="form-control" id="templateImage" required>
+                            <label for="templateImage" class="form-label">Image de prévisualisation</label>
+                            <div class="file-upload">
+                                <input type="file" id="templateImage" accept=".png" required>
+                                <p id="imageFileName">Glissez-déposez une image PNG ou cliquez pour sélectionner</p>
+                            </div>
+                            <div id="imagePreview" class="mt-2" style="display: none;">
+                                <img src="" alt="Aperçu" style="max-width: 200px; max-height: 150px; border-radius: 8px;">
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label for="templateZip" class="form-label">Fichier ZIP</label>
@@ -397,8 +403,14 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="editTemplateImage" class="form-label">Image de prévisualisation (URL)</label>
-                            <input type="url" class="form-control" id="editTemplateImage" required>
+                            <label for="editTemplateImage" class="form-label">Image de prévisualisation</label>
+                            <div class="file-upload">
+                                <input type="file" id="editTemplateImage" accept=".png" required>
+                                <p id="editImageFileName">Glissez-déposez une image PNG ou cliquez pour sélectionner</p>
+                            </div>
+                            <div id="editImagePreview" class="mt-2" style="display: none;">
+                                <img src="" alt="Aperçu" style="max-width: 200px; max-height: 150px; border-radius: 8px;">
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label for="editTemplateZip" class="form-label">Fichier ZIP (optionnel)</label>
@@ -502,19 +514,19 @@
         let mockTemplates = [
             {
                 id: 1,
-                name: 'Admin Dashboard',
-                description: 'Un tableau de bord complet et réactif pour les applications d’administration. Il comprend des graphiques dynamiques, une gestion des utilisateurs, des statistiques en temps réel et une navigation fluide grâce au thème Material Design.',
-                theme: 'Dashboard',
-                image: 'images/power-bi-full-dashboard.png',
+                name: "Admin Dashboard",
+                description: "Un tableau de bord complet et réactif pour les applications d'administration. Il comprend des graphiques dynamiques, une gestion des utilisateurs, des statistiques en temps réel et une navigation fluide grâce au thème Material Design.",
+                theme: "Dashboard",
+                image: "images/power-bi-full-dashboard.png",
                 zipFile: null,
                 active: true
             },
             {
                 id: 2,
-                name: 'E-commerce Store',
-                description: 'Un modèle de boutique en ligne prêt à l’emploi, avec catalogue de produits, recherche avancée, panier d’achat, gestion des commandes et intégration de paiements. Basé sur le thème Bootstrap pour une compatibilité optimale.',
-                theme: 'E-commerce',
-                image: 'images/create-ecommerce-website-with-bid-on-product-addon.jpg"',
+                name: "E-commerce Store",
+                description: "Un modèle de boutique en ligne prêt à l'emploi, avec catalogue de produits, recherche avancée, panier d'achat, gestion des commandes et intégration de paiements. Basé sur le thème Bootstrap pour une compatibilité optimale.",
+                theme: "E-commerce",
+                image: "images/create-ecommerce-website-with-bid-on-product-addon.jpg",
                 zipFile: null,
                 active: true
             }
@@ -523,6 +535,12 @@
         // Admin Template Manager Class
         class AdminTemplateManager {
             constructor() {
+                // Charger les templates depuis le localStorage au démarrage
+                const savedTemplates = localStorage.getItem('templates');
+                if (savedTemplates) {
+                    mockTemplates = JSON.parse(savedTemplates);
+                }
+                
                 this.initElements();
                 this.initEvents();
                 this.renderTemplates();
@@ -541,6 +559,8 @@
                     templateDescription: document.getElementById('templateDescription'),
                     templateTheme: document.getElementById('templateTheme'),
                     templateImage: document.getElementById('templateImage'),
+                    imageFileName: document.getElementById('imageFileName'),
+                    imagePreview: document.getElementById('imagePreview'),
                     templateZip: document.getElementById('templateZip'),
                     fileName: document.getElementById('fileName'),
                     nameError: document.getElementById('nameError'),
@@ -549,7 +569,6 @@
                     editTemplateDescription: document.getElementById('editTemplateDescription'),
                     editTemplateTheme: document.getElementById('editTemplateTheme'),
                     editTemplateImage: document.getElementById('editTemplateImage'),
-                    editTemplateZip: document.getElementById('editTemplateZip'),
                     editFileName: document.getElementById('editFileName'),
                     editNameError: document.getElementById('editNameError'),
                     deleteTemplateName: document.getElementById('deleteTemplateName'),
@@ -565,12 +584,122 @@
                 this.elements.editTemplateForm.addEventListener('submit', (e) => this.handleEditTemplate(e));
 
                 // File Upload Handling
-                this.elements.templateZip.addEventListener('change', (e) => {
-                    this.elements.fileName.textContent = e.target.files[0]?.name || 'Glissez-déposez un fichier ZIP ou cliquez pour sélectionner';
+                const zipUpload = document.querySelectorAll('.file-upload')[1];
+                const zipInput = document.getElementById('templateZip');
+
+                zipUpload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zipUpload.classList.add('border-primary');
                 });
 
-                this.elements.editTemplateZip.addEventListener('change', (e) => {
-                    this.elements.editFileName.textContent = e.target.files[0]?.name || 'Glissez-déposez un fichier ZIP ou cliquez pour sélectionner';
+                zipUpload.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zipUpload.classList.remove('border-primary');
+                });
+
+                zipUpload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zipUpload.classList.remove('border-primary');
+
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const file = files[0];
+                        if (file.type === 'application/zip' || file.name.endsWith('.zip')) {
+                            zipInput.files = files;
+                            this.elements.fileName.textContent = file.name;
+                        } else {
+                            alert('Veuillez déposer un fichier ZIP valide');
+                        }
+                    }
+                });
+
+                // Click to upload ZIP
+                zipUpload.addEventListener('click', () => {
+                    zipInput.click();
+                });
+
+                // ZIP file change handler
+                this.elements.templateZip.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if (file.type === 'application/zip' || file.name.endsWith('.zip')) {
+                            this.elements.fileName.textContent = file.name;
+                        } else {
+                            alert('Veuillez sélectionner un fichier ZIP valide');
+                            this.elements.templateZip.value = '';
+                            this.elements.fileName.textContent = 'Glissez-déposez un fichier ZIP ou cliquez pour sélectionner';
+                        }
+                    }
+                });
+
+                // Image Upload Handling
+                const imageUpload = document.querySelector('.file-upload');
+                const imageInput = document.getElementById('templateImage');
+
+                imageUpload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    imageUpload.classList.add('border-primary');
+                });
+
+                imageUpload.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    imageUpload.classList.remove('border-primary');
+                });
+
+                imageUpload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    imageUpload.classList.remove('border-primary');
+
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const file = files[0];
+                        if (file.type === 'image/png') {
+                            imageInput.files = files;
+                            this.elements.imageFileName.textContent = file.name;
+                            // Afficher l'aperçu de l'image
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                this.elements.imagePreview.querySelector('img').src = e.target.result;
+                                this.elements.imagePreview.style.display = 'block';
+                            };
+                            reader.readAsDataURL(file);
+                        } else {
+                            alert('Veuillez déposer une image PNG valide');
+                        }
+                    }
+                });
+
+                // Click to upload image
+                imageUpload.addEventListener('click', () => {
+                    imageInput.click();
+                });
+
+                // Image file change handler
+                this.elements.templateImage.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if (file.type === 'image/png') {
+                            this.elements.imageFileName.textContent = file.name;
+                            // Afficher l'aperçu de l'image
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                this.elements.imagePreview.querySelector('img').src = e.target.result;
+                                this.elements.imagePreview.style.display = 'block';
+                            };
+                            reader.readAsDataURL(file);
+                        } else {
+                            alert('Veuillez sélectionner une image PNG valide');
+                            this.elements.templateImage.value = '';
+                            this.elements.imageFileName.textContent = 'Glissez-déposez une image PNG ou cliquez pour sélectionner';
+                            this.elements.imagePreview.style.display = 'none';
+                        }
+                    }
                 });
 
                 // Delete Confirmation
@@ -594,6 +723,9 @@
                                 <td><img src="${template.image}" alt="${template.name}"></td>
                                 <td>${template.active ? '<span class="badge bg-success">Actif</span>' : '<span class="badge bg-warning">Archivé</span>'}</td>
                                 <td>
+                                    <button class="btn btn-primary action-btn download-template" data-id="${template.id}" data-name="${template.name}">
+                                        <i class="fas fa-download"></i>
+                                    </button>
                                     <button class="btn btn-primary action-btn edit-template" data-id="${template.id}">
                                         <i class="fas fa-edit"></i>
                                     </button>
@@ -610,6 +742,10 @@
                     });
 
                     // Add event listeners for action buttons
+                    document.querySelectorAll('.download-template').forEach(btn => {
+                        btn.addEventListener('click', () => this.handleDownloadTemplate(btn.dataset.id, btn.dataset.name));
+                    });
+
                     document.querySelectorAll('.edit-template').forEach(btn => {
                         btn.addEventListener('click', () => this.openEditModal(btn.dataset.id));
                     });
@@ -630,7 +766,7 @@
                     name: this.elements.templateName.value.trim(),
                     description: this.elements.templateDescription.value.trim(),
                     theme: this.elements.templateTheme.value,
-                    image: this.elements.templateImage.value.trim(),
+                    image: this.elements.imagePreview.querySelector('img').src,
                     zipFile: this.elements.templateZip.files[0]
                 };
 
@@ -647,11 +783,17 @@
                     active: true
                 };
                 mockTemplates.push(newTemplate);
+                
+                // Sauvegarder dans le localStorage
+                localStorage.setItem('templates', JSON.stringify(mockTemplates));
+                
                 this.logAction(`Ajout du template: ${formData.name}`);
                 this.renderTemplates();
                 this.elements.addTemplateModal.hide();
                 this.elements.addTemplateForm.reset();
                 this.elements.fileName.textContent = 'Glissez-déposez un fichier ZIP ou cliquez pour sélectionner';
+                this.elements.imageFileName.textContent = 'Glissez-déposez une image PNG ou cliquez pour sélectionner';
+                this.elements.imagePreview.style.display = 'none';
                 this.elements.nameError.style.display = 'none';
             }
 
@@ -663,9 +805,11 @@
                 this.elements.editTemplateName.value = template.name;
                 this.elements.editTemplateDescription.value = template.description;
                 this.elements.editTemplateTheme.value = template.theme;
-                this.elements.editTemplateImage.value = template.image;
+                this.elements.editTemplateImage.files = [];
                 this.elements.editFileName.textContent = template.zipFile?.name || 'Glissez-déposez un fichier ZIP ou cliquez pour sélectionner';
                 this.elements.editNameError.style.display = 'none';
+                this.elements.editImagePreview.querySelector('img').src = template.image;
+                this.elements.editImagePreview.style.display = 'block';
                 this.elements.editTemplateModal.show();
             }
 
@@ -676,7 +820,7 @@
                     name: this.elements.editTemplateName.value.trim(),
                     description: this.elements.editTemplateDescription.value.trim(),
                     theme: this.elements.editTemplateTheme.value,
-                    image: this.elements.editTemplateImage.value.trim(),
+                    image: this.elements.editImagePreview.querySelector('img').src,
                     zipFile: this.elements.editTemplateZip.files[0] || mockTemplates.find(t => t.id === templateId).zipFile
                 };
 
@@ -689,6 +833,10 @@
                 // Update template
                 const index = mockTemplates.findIndex(t => t.id === templateId);
                 mockTemplates[index] = { id: templateId, ...formData, active: mockTemplates[index].active };
+                
+                // Sauvegarder dans le localStorage
+                localStorage.setItem('templates', JSON.stringify(mockTemplates));
+                
                 this.logAction(`Modification du template: ${formData.name}`);
                 this.renderTemplates();
                 this.elements.editTemplateModal.hide();
@@ -707,6 +855,10 @@
                 const templateId = parseInt(this.elements.confirmDeleteBtn.dataset.id);
                 const template = mockTemplates.find(t => t.id === templateId);
                 mockTemplates = mockTemplates.filter(t => t.id !== templateId);
+                
+                // Sauvegarder dans le localStorage
+                localStorage.setItem('templates', JSON.stringify(mockTemplates));
+                
                 this.logAction(`Suppression du template: ${template.name}`);
                 this.renderTemplates();
                 this.elements.deleteTemplateModal.hide();
@@ -716,8 +868,32 @@
                 const templateIdNum = parseInt(templateId);
                 const template = mockTemplates.find(t => t.id === templateIdNum);
                 template.active = false;
+                
+                // Sauvegarder dans le localStorage
+                localStorage.setItem('templates', JSON.stringify(mockTemplates));
+                
                 this.logAction(`Archivage du template: ${template.name}`);
                 this.renderTemplates();
+            }
+
+            handleDownloadTemplate(templateId, templateName) {
+                // Vérifier si l'utilisateur est connecté
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    // Rediriger vers la page de connexion avec un message
+                    alert('Veuillez vous connecter pour télécharger ce template');
+                    window.location.href = 'connecter.html';
+                    return;
+                }
+
+                // Si l'utilisateur est connecté, procéder au téléchargement
+                const template = mockTemplates.find(t => t.id === parseInt(templateId));
+                if (template && template.zipFile) {
+                    // Logique de téléchargement ici
+                    this.logAction(`Téléchargement du template: ${templateName}`);
+                } else {
+                    alert('Le fichier ZIP n\'est pas disponible pour ce template');
+                }
             }
 
             logAction(action) {
