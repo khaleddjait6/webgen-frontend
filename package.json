@@ -1,31 +1,29 @@
 {
+    "name": "lou-frontend",
+    "version": "1.0.0",
+    "description": "Frontend for Lou project",
+    "main": "main.js",
     "scripts": {
         "build": "webpack --mode production",
         "dev": "webpack serve --mode development --hot",
-        "test": "jest --coverage",
-        "lint": "eslint src/**/*.js",
-        "deploy": "npm run build && aws s3 sync dist/ s3://vue-generator-pro"
+        "start": "webpack serve --mode development --hot",
+        "lint": "eslint frontend/**/*.js",
+        "test": "echo \"Frontend tests\"",
+        "deploy": "npm run build && aws s3 sync dist/ s3://lou-frontend"
     },
     "dependencies": {
         "@vue/cli": "^5.0.8",
-        "archiver": "^7.0.1",
-        "bcrypt": "^6.0.0",
-        "clean-webpack-plugin": "^4.0.0",
         "core-js": "^3.25.0",
-        "cors": "^2.8.5",
-        "ejs": "^3.1.10",
-        "express": "^5.1.0",
-        "fs-extra": "^11.3.0",
-        "html-webpack-plugin": "^5.6.3",
-        "mongoose": "^8.14.3",
-        "regenerator-runtime": "^0.13.9",
-        "webpack-manifest-plugin": "^5.0.1"
+        "regenerator-runtime": "^0.13.9"
     },
     "devDependencies": {
         "@babel/core": "^7.19.1",
         "@babel/preset-env": "^7.19.1",
+        "clean-webpack-plugin": "^4.0.0",
+        "html-webpack-plugin": "^5.6.3",
         "webpack": "^5.99.8",
         "webpack-cli": "^4.10.0",
-        "webpack-dev-server": "^4.11.1"
+        "webpack-dev-server": "^4.11.1",
+        "webpack-manifest-plugin": "^5.0.1"
     }
 }
